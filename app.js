@@ -4,7 +4,7 @@ const path = require("node:path");
 const express = require("express");
 const passport = require("passport");
 const LocalStrategy = require("passport-local").Strategy;
-const router = require("./routes/index");
+const router = require("./routes/index.js");
 
 require("dotenv").config();
 
@@ -48,11 +48,11 @@ app.use((req, res, next) => {
   next();
 });
 
-app.listen(3000, (error) => {
+app.listen(3004, (error) => {
   if (error) {
     throw error;
   }
-  console.log("app listening on port 3000!");
+  console.log("app listening on port 3004!");
 });
 
 //app.use(session({ secret: "cats", resave: false, saveUninitialized: false }));
