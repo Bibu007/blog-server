@@ -18,6 +18,8 @@ function isAuth(req, res, next) {
       isAdmin: decoded.isAdmin,
     };
 
+    console.log("JWT verified:", decoded);
+
     next();
   } catch (err) {
     return res.status(401).json({
