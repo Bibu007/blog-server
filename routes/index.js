@@ -84,8 +84,8 @@ router.post("/admin/login", (req, res, next) => {
 
     res.cookie("token", token, {
       httpOnly: true,
-      secure: false, // true in production with HTTPS
-      sameSite: "lax",
+      secure: true, // true in production with HTTPS
+      sameSite: "none",
       maxAge: 60 * 60 * 1000, // 1 hour
     });
 
@@ -289,8 +289,8 @@ router.get("/admin/posts", isAuth, isAdmin, async (req, res, next) => {
 router.post("/logout", (req, res, next) => {
   res.clearCookie("token", {
     httpOnly: true,
-    secure: false, // true in production with HTTPS
-    sameSite: "lax",
+    secure: true, // true in production with HTTPS
+    sameSite: "none",
   });
 
   res.status(200).json({ message: "User logged out" });
