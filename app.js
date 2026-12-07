@@ -48,10 +48,16 @@ app.use(
       "http://localhost:5174",
       "http://localhost:5175",
       "https://blog-user.vercel.app",
+      "https://blog-admin.vercel.app/",
     ],
     credentials: true,
   }),
 );
+
+app.use((req, res, next) => {
+  res.setHeader("Access-Control-Allow-Private-Network", "true");
+  next();
+});
 
 app.use(passport.initialize());
 //app.use(passport.session());
