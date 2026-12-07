@@ -75,18 +75,7 @@ exports.addUser = [
         },
       });
 
-      const folder = await prisma.folder.create({
-        data: {
-          name: req.body.username,
-          user: {
-            connect: {
-              id: user.id,
-            },
-          },
-        },
-      });
-
-      res.json({ success: true, fail: false });
+      res.json({ message: "Registered successfully" });
     } catch (error) {
       console.error(error);
       res.json({ success: false, fail: true });

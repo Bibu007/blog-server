@@ -12,7 +12,7 @@ const prisma = require("../lib/prisma.js");
 
 router.post("/post", isAuth, isAdmin, async (req, res, next) => {
   try {
-    const post = await prisma.post.create({
+    const post = await prisma.Post.create({
       data: {
         title: req.body.title,
         summary: req.body.summary,
@@ -43,13 +43,56 @@ router.post("/login", (req, res, next) => {
       });
     }
 
-    const token = jwt.sign({ id: user.id }, process.env.JWT_SECRET, {
-      expiresIn: "1h",
+    const token = jwt.sign(
+      { id: user.id, username: user.username, isAdmin: user.isAdmin },
+      process.env.JWT_SECRET,
+      {
+        expiresIn: "1h",
+      },
+    );
+
+    res.cookie("token", token, {
+      httpOnly: true,
+      secure: false, // true in production with HTTPS
+      sameSite: "lax",
+      maxAge: 60 * 60 * 1000, // 1 hour
     });
 
     res.json({
       message: "Login successful",
-      token,
+      user: user,
+    });
+  })(req, res, next);
+});
+
+router.post("/admin/login", (req, res, next) => {
+  passport.authenticate("local", (err, user, info) => {
+    if (err) return next(err);
+
+    if (!user || (user && !user.isAdmin)) {
+      return res.status(401).json({
+        message: info?.message || "You're not an Admin",
+      });
+    }
+
+    const token = jwt.sign(
+      { id: user.id, username: user.username, isAdmin: user.isAdmin },
+      process.env.JWT_SECRET,
+      {
+        expiresIn: "1h",
+      },
+    );
+
+    res.cookie("token", token, {
+      httpOnly: true,
+      secure: false, // true in production with HTTPS
+      sameSite: "lax",
+      maxAge: 60 * 60 * 1000, // 1 hour
+    });
+
+    res.json({
+      message: "Login successful",
+      user: user,
     });
   })(req, res, next);
 });
@@ -62,6 +105,13 @@ router.post("/:postId/comment", isAuth, async (req, res, next) => {
         comment: req.body.comment,
         postId: Number(req.params.postId),
         ownerId: req.user.id,
+      },
+      include: {
+        owner: {
+          select: {
+            username: true,
+          },
+        },
       },
     });
 
@@ -80,9 +130,36 @@ router.get("/posts", async (req, res, next) => {
       where: {
         isPublished: true,
       },
-      orderBy: {
-        createdAt: "desc",
+
+      include: {
+        owner: {
+          select: {
+            username: true,
+          },
+        },
+        comments: {
+          include: {
+            owner: {
+              select: {
+                username: true,
+              },
+            },
+          },
+        },
       },
+    });
+
+    res.status(200).json({
+      posts,
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.get("/admin/posts", isAuth, isAdmin, async (req, res, next) => {
+  try {
+    const posts = await prisma.post.findMany({
       include: {
         owner: {
           select: {
@@ -204,6 +281,58 @@ router.get("/admin/posts", isAuth, isAdmin, async (req, res, next) => {
 
     res.status(200).json({
       posts,
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.post("/logout", (req, res, next) => {
+  res.clearCookie("token", {
+    httpOnly: true,
+    secure: false, // true in production with HTTPS
+    sameSite: "lax",
+  });
+
+  res.status(200).json({ message: "User logged out" });
+});
+
+router.get("/admin/me", isAuth, (req, res) => {
+  res.json({
+    user: req.user,
+  });
+});
+
+router.patch("/:postId/publish", isAuth, async (req, res, next) => {
+  try {
+    const postId = Number(req.params.postId);
+
+    const post = await prisma.post.findUnique({
+      where: {
+        id: postId,
+      },
+    });
+
+    if (!post) {
+      return res.status(404).json({
+        message: "Post not found",
+      });
+    }
+
+    const updatedPost = await prisma.post.update({
+      where: {
+        id: postId,
+      },
+      data: {
+        isPublished: !post.isPublished,
+      },
+    });
+
+    res.status(200).json({
+      message: updatedPost.isPublished
+        ? "Post published successfully"
+        : "Post unpublished successfully",
+      post: updatedPost,
     });
   } catch (err) {
     next(err);

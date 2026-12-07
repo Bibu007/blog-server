@@ -1,20 +1,22 @@
 const jwt = require("jsonwebtoken");
 
 function isAuth(req, res, next) {
-  const authHeader = req.headers.authorization;
+  const token = req.cookies.token;
 
-  if (!authHeader || !authHeader.startsWith("Bearer ")) {
+  if (!token) {
     return res.status(401).json({
-      message: "Unauthorized",
+      message: "No token provided",
     });
   }
-
-  const token = authHeader.split(" ")[1];
 
   try {
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
-    req.user = { id: decoded.id };
+    req.user = {
+      id: decoded.id,
+      username: decoded.username,
+      isAdmin: decoded.isAdmin,
+    };
 
     next();
   } catch (err) {
@@ -25,6 +27,7 @@ function isAuth(req, res, next) {
 }
 
 function isAdmin(req, res, next) {
+  console.log(req.user);
   if (!req.user || !req.user.isAdmin) {
     return res.status(403).json({
       message: "Forbidden: Admin access required",

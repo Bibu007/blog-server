@@ -4,7 +4,9 @@
   "description": "Backend for the Blog API project from The Odin Project",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node app.js",
+    "build": "prisma generate"
   },
   "repository": {
     "type": "git",
@@ -23,6 +25,8 @@
     "@prisma/client": "^7.10.1",
     "bcrypt": "^6.0.0",
     "bcryptjs": "^3.0.3",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.6",
     "dotenv": "^18.0.10",
     "express": "^5.3.0",
     "express-validator": "^7.3.2",
