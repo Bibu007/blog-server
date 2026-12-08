@@ -35,7 +35,6 @@ model Post {
   owner       User      @relation(fields: [ownerId], references: [id])
   comments    Comment[]
 
-   @@map("posts")
 }
 
 model Comment {
